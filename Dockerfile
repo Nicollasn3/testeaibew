@@ -1,40 +1,31 @@
-# ── Stage 1: build & install deps ──────────────────────────────
-FROM python:3.11-slim AS builder
+FROM pytorch/pytorch:2.4.1-cuda12.1-cudnn9-runtime
 
 WORKDIR /app
 
-# System deps for building native extensions (chromadb, etc.)
+ENV PYTHONUNBUFFERED=1 \
+    HF_HOME=/app/.cache/huggingface
+
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends gcc g++ && \
+    apt-get install -y --no-install-recommends git && \
     rm -rf /var/lib/apt/lists/*
 
-COPY pyproject.toml ./
-
-# Stub para o hatchling achar o pacote durante o build de dependências
-RUN mkdir -p app && touch app/__init__.py
-
-# Install uv for fast dependency resolution, then install project deps
+# Dependencias minimas para pipeline de embeddings em GPU (via uv)
 RUN pip install --no-cache-dir uv && \
-    uv pip install --system --no-cache .
+    uv pip install --system --no-cache \
+    "chromadb>=1.4.0" \
+    "langchain-core>=0.3.0" \
+    "langchain-text-splitters>=1.1.0" \
+    "sentence-transformers>=3.0.0" \
+    "huggingface-hub>=0.36.0" \
+    "python-dotenv>=1.0.0" \
+    "tqdm>=4.66.0"
 
-# ── Stage 2: runtime ──────────────────────────────────────────
-FROM python:3.11-slim AS runtime
+# Pre-cache do modelo para reduzir cold start no pod
+RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('BAAI/bge-m3')"
 
-WORKDIR /app
+COPY embed_gpu.py ./
 
-# Copy installed packages from builder
-COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
-COPY --from=builder /usr/local/bin /usr/local/bin
+# Mantem /app/vectorstores como output padrao no container
+RUN mkdir -p /app/vectorstores
 
-# Copy application code
-COPY app/ ./app/
-COPY server.py ./
-COPY main.py ./
-
-# Create directories for persistent data
-RUN mkdir -p /app/memory /app/data
-
-# Default: run the FastAPI server
-EXPOSE 8000
-
-CMD ["uvicorn", "app.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "embed_gpu.py", "--mode", "agentes", "--download-data", "--force-recreate"]
