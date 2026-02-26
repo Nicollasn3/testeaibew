@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<!-- saved from url=(0084)file:///C:/Algarys/algarys_bew/data/Doutrinas/RELATORIO_CLASSIFICACAO_DOUTRINAS.html -->
+<html lang="pt-BR"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Classificação de Doutrinas - Arquitetura de Banco de Dados</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: #fff;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #1a365d;
+            margin-bottom: 10px;
+            font-size: 28px;
+            border-bottom: 3px solid #2c5282;
+            padding-bottom: 15px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #4a5568;
+            margin-bottom: 40px;
+            font-size: 14px;
+        }
+        
+        h2 {
+            color: #2c5282;
+            margin-top: 35px;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background: #ebf8ff;
+            border-left: 4px solid #2c5282;
+            font-size: 18px;
+        }
+        
+        h3 {
+            color: #2d3748;
+            margin-top: 25px;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+        
+        th {
+            background: #2c5282;
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 10px 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        tr:nth-child(even) {
+            background: #f7fafc;
+        }
+        
+        tr:hover {
+            background: #edf2f7;
+        }
+        
+        .section-geral {
+            background: #c6f6d5;
+            border-left-color: #276749;
+        }
+        
+        .section-geral h2 {
+            background: #c6f6d5;
+            border-left-color: #276749;
+            color: #276749;
+        }
+        
+        .section-especialista h2 {
+            background: #fed7d7;
+            border-left-color: #c53030;
+            color: #c53030;
+        }
+        
+        .section-processual h2 {
+            background: #feebc8;
+            border-left-color: #c05621;
+            color: #c05621;
+        }
+        
+        .section-complementar h2 {
+            background: #e9d8fd;
+            border-left-color: #6b46c1;
+            color: #6b46c1;
+        }
+        
+        .section-excluir h2 {
+            background: #fed7d7;
+            border-left-color: #9b2c2c;
+            color: #9b2c2c;
+        }
+        
+        .arquitetura {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 25px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre;
+            overflow-x: auto;
+            margin: 20px 0;
+            line-height: 1.4;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .badge-geral {
+            background: #c6f6d5;
+            color: #276749;
+        }
+        
+        .badge-especialista {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        
+        .resumo-box {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .resumo-box h3 {
+            margin-top: 0;
+            color: #2c5282;
+        }
+        
+        .resumo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .resumo-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .resumo-item strong {
+            color: #2c5282;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            color: #718096;
+            font-size: 12px;
+        }
+        
+        @media print {
+            body {
+                padding: 20px;
+            }
+            
+            h2 {
+                page-break-after: avoid;
+            }
+            
+            table {
+                page-break-inside: avoid;
+            }
+            
+            .arquitetura {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Relatório de Classificação de Doutrinas</h1>
+    <p class="subtitle">Arquitetura de Banco de Dados Vetorial para Sistema Jurídico Multi-Agente</p>
+
+    <!-- BANCO GERAL -->
+    <div class="section-geral">
+        <h2>BANCO DE DADOS VETORIAL GERAL</h2>
+    </div>
+    <p><em>Conteúdo transversal utilizado por todas as áreas do direito</em></p>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Pasta</th>
+                <th>Arquivos</th>
+                <th>Justificativa</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>CÓDIGOS-VADE MECUM E JURISPRUDÊNCIA</strong></td>
+                <td>67</td>
+                <td>Base legislativa fundamental para todas as áreas</td>
+            </tr>
+            <tr>
+                <td><strong>DIREITO CONSTITUCIONAL</strong></td>
+                <td>79</td>
+                <td>Norma suprema que fundamenta todo ordenamento jurídico</td>
+            </tr>
+            <tr>
+                <td><strong>DIREITOS HUMANOS</strong></td>
+                <td>17</td>
+                <td>Princípios que permeiam todas as áreas</td>
+            </tr>
+            <tr>
+                <td><strong>INTRODUÇÃO AO ESTUDO DO DIREITO</strong></td>
+                <td>10</td>
+                <td>Conceitos fundamentais (fontes do direito, vigência, etc.)</td>
+            </tr>
+            <tr>
+                <td><strong>HERMENÊUTICA JURÍDICA</strong></td>
+                <td>2</td>
+                <td>Técnicas de interpretação aplicáveis a qualquer área</td>
+            </tr>
+            <tr>
+                <td><strong>FILOSOFIA DO DIREITO</strong></td>
+                <td>27</td>
+                <td>Fundamentos teóricos transversais</td>
+            </tr>
+            <tr>
+                <td><strong>METODOLOGIA-DICIONÁRIOS, PORTUGUÊS JURÍDICO</strong></td>
+                <td>20</td>
+                <td>Ferramentas linguísticas gerais</td>
+            </tr>
+            <tr>
+                <td><strong>ÉTICA PROFISSIONAL</strong></td>
+                <td>4</td>
+                <td>Aplicável a todos os advogados</td>
+            </tr>
+            <tr>
+                <td><strong>PRÁTICA JURÍDICA</strong></td>
+                <td>43</td>
+                <td>Técnicas gerais de atuação</td>
+            </tr>
+            <tr>
+                <td><strong>MANUAL DE RECURSOS</strong></td>
+                <td>5</td>
+                <td>Procedimentos recursais gerais</td>
+            </tr>
+            <tr>
+                <td><strong>PROCESSO CIVIL</strong></td>
+                <td>79</td>
+                <td>Base processual usada por Cível, Consumidor, Família, etc.</td>
+            </tr>
+            <tr>
+                <td><strong>Juizados</strong></td>
+                <td>3</td>
+                <td>Procedimento usado por várias áreas</td>
+            </tr>
+            <tr>
+                <td><strong>LGPD</strong></td>
+                <td>1</td>
+                <td>Lei transversal que afeta todas as áreas</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- BANCOS ESPECIALISTAS -->
+    <div class="section-especialista">
+        <h2>BANCOS DE DADOS ESPECIALISTAS</h2>
+    </div>
+    <p><em>Conteúdo específico por área de atuação</em></p>
+
+    <h3>1. Agente Tributário</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Pasta</th>
+                <th>Arquivos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>DIREITO TRIBUTÁRIO</td>
+                <td>36</td>
+            </tr>
+            <tr>
+                <td>DIREITO FINANCEIRO BRASILEIRO</td>
+                <td>3</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>2. Agente Civil</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Pasta</th>
+                <th>Arquivos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>DIREITO CIVIL</td>
+                <td>111</td>
+            </tr>
+            <tr>
+                <td>DIREITO DE FAMÍLIA</td>
+                <td>3</td>
+            </tr>
+            <tr>
+                <td>DIREITO DE FAMÍLIAS-ALIENAÇÃO PARENTAL</td>
+                <td>23</td>
+            </tr>
+            <tr>
+                <td>Direito de Seguros</td>
+                <td>1</td>
+            </tr>
+            <tr>
+                <td>DANO MORAL-ASSÉDIO MORAL</td>
+                <td>5</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>3. Agente Penal</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Pasta</th>
+                <th>Arquivos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>DIREITO PENAL</td>
+                <td>113</td>
+            </tr>
+            <tr>
+                <td>PROCESSO PENAL</td>
+                <td>39</td>
+            </tr>
+            <tr>
+                <td>PACOTE ANTICRIME</td>
+                <td>9</td>
+            </tr>
+            <tr>
+                <td>LEI ABUSO DE AUTORIDADE</td>
+                <td>3</td>
+            </tr>
+            <tr>
+                <td>MEDICINA LEGAL</td>
+                <td>3</td>
+            </tr>
+            <tr>
+                <td>PENAL MILITAR</td>
+                <td>1</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>4. Agente Trabalhista</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Pasta</th>
+                <th>Arquivos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>DIREITO DO TRABALHO</td>
+                <td>23</td>
+            </tr>
+            <tr>
+                <td>PROCESSO DO TRABALHO</td>
+                <td>12</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>5. Agente Administrativo</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Pasta</th>
+                <th>Arquivos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>DIREITO ADMINISTRATIVO</td>
+                <td>47</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>6. Agente Empresarial</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Pasta</th>
+                <th>Arquivos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>DIREITO EMPRESARIAL-COMERCIAL</td>
+                <td>34</td>
+            </tr>
+            <tr>
+                <td>ARBITRAGEM, MEDIAÇÃO E CONCILIAÇÃO</td>
+                <td>3</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>7. Agente Consumidor</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Pasta</th>
+                <th>Arquivos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>DIREITO DO CONSUMIDOR</td>
+                <td>19</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>8. Agente Ambiental</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Pasta</th>
+                <th>Arquivos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>DIREITO AMBIENTAL</td>
+                <td>6</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>9. Agente Previdenciário</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Pasta</th>
+                <th>Arquivos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>DIREITO PREVIDENCIÁRIO</td>
+                <td>16</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>10. Agente Eleitoral</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Pasta</th>
+                <th>Arquivos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>DIREITO ELEITORAL</td>
+                <td>4</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>11. Agente Internacional</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Pasta</th>
+                <th>Arquivos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>INTERNACIONAL PRIVADO</td>
+                <td>6</td>
+            </tr>
+            <tr>
+                <td>INTERNACIONAL PÚBLICO</td>
+                <td>5</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>12. Agente de Infância e Juventude</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Pasta</th>
+                <th>Arquivos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>ECA</td>
+                <td>5</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>13. Agente de Trânsito</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Pasta</th>
+                <th>Arquivos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>CTB</td>
+                <td>2</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>14. Agente de Saúde/Médico</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Pasta</th>
+                <th>Arquivos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>DIREITO MÉDICO</td>
+                <td>2</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- MATERIAL COMPLEMENTAR -->
+    <div class="section-complementar">
+        <h2>MATERIAL COMPLEMENTAR/AUXILIAR</h2>
+    </div>
+    <p><em>Pode ir para o banco geral como contexto adicional</em></p>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Pasta</th>
+                <th>Arquivos</th>
+                <th>Observação</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>ANTROPOLOGIA</td>
+                <td>4</td>
+                <td>Contextual para casos específicos</td>
+            </tr>
+            <tr>
+                <td>SOCIOLOGIA</td>
+                <td>6+</td>
+                <td>Fundamentação sociológica geral</td>
+            </tr>
+            <tr>
+                <td>PSICOLOGIA JURÍDICA</td>
+                <td>5</td>
+                <td>Útil para Penal, Família, Trabalhista</td>
+            </tr>
+            <tr>
+                <td>COVID</td>
+                <td>9</td>
+                <td>Material temporal - pode ser arquivado</td>
+            </tr>
+            <tr>
+                <td>OBRAS ESTRANGEIRAS</td>
+                <td>11</td>
+                <td>Direito comparado - GERAL</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- MATERIAL A EXCLUIR -->
+    <div class="section-excluir">
+        <h2>MATERIAL DE ESTUDO (Não incluir nos bancos de produção)</h2>
+    </div>
+    <p><em>Material de preparação para concursos, não constitui doutrina para consulta profissional</em></p>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Pasta</th>
+                <th>Arquivos</th>
+                <th>Motivo</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>CONCURSOS EM GERAL</td>
+                <td>29</td>
+                <td>Material de preparação, não doutrina</td>
+            </tr>
+            <tr>
+                <td>OAB</td>
+                <td>75</td>
+                <td>Material de preparação</td>
+            </tr>
+            <tr>
+                <td>LIVROS DE QUESTÕES</td>
+                <td>2</td>
+                <td>Material de preparação</td>
+            </tr>
+            <tr>
+                <td>_Sem_categoria</td>
+                <td>4</td>
+                <td>Requer triagem manual</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- DIAGRAMA DE ARQUITETURA -->
+    <h2>Diagrama da Arquitetura</h2>
+    <div class="arquitetura">
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        BANCO VETORIAL GERAL                                 │
+│  (Constitucional, Hermenêutica, IED, Ética, LGPD, Processo Civil,          │
+│   Recursos, Prática Jurídica, Códigos/Vade Mecum, Direitos Humanos)        │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    │
+         ┌──────────────────────────┼──────────────────────────┐
+         │                          │                          │
+         ▼                          ▼                          ▼
+┌─────────────────┐      ┌─────────────────┐      ┌─────────────────┐
+│   TRIBUTÁRIO    │      │      CIVIL      │      │      PENAL      │
+│  + Financeiro   │      │   + Família     │      │  + Proc.Penal   │
+│    (39 docs)    │      │   + Seguros     │      │  + Anticrime    │
+│                 │      │   (143 docs)    │      │    (168 docs)   │
+└─────────────────┘      └─────────────────┘      └─────────────────┘
+         │                          │                          │
+┌─────────────────┐      ┌─────────────────┐      ┌─────────────────┐
+│   TRABALHISTA   │      │   EMPRESARIAL   │      │ ADMINISTRATIVO  │
+│  + Proc.Trab.   │      │  + Arbitragem   │      │                 │
+│    (35 docs)    │      │    (37 docs)    │      │    (47 docs)    │
+└─────────────────┘      └─────────────────┘      └─────────────────┘
+         │                          │                          │
+┌─────────────────┐      ┌─────────────────┐      ┌─────────────────┐
+│   CONSUMIDOR    │      │    AMBIENTAL    │      │ PREVIDENCIÁRIO  │
+│    (19 docs)    │      │     (6 docs)    │      │    (16 docs)    │
+└─────────────────┘      └─────────────────┘      └─────────────────┘
+         │                          │                          │
+┌─────────────────┐      ┌─────────────────┐      ┌─────────────────┐
+│    ELEITORAL    │      │  INTERNACIONAL  │      │  INFÂNCIA/ECA   │
+│     (4 docs)    │      │    (11 docs)    │      │     (5 docs)    │
+└─────────────────┘      └─────────────────┘      └─────────────────┘
+         │                          │
+┌─────────────────┐      ┌─────────────────┐
+│    TRÂNSITO     │      │  SAÚDE/MÉDICO   │
+│     (2 docs)    │      │     (2 docs)    │
+└─────────────────┘      └─────────────────┘
+    </div>
+
+    <!-- RESUMO -->
+    <div class="resumo-box">
+        <h3>Resumo Quantitativo</h3>
+        <div class="resumo-grid">
+            <div class="resumo-item">
+                <strong>Banco Geral</strong>
+                ~357 documentos (13 categorias)
+            </div>
+            <div class="resumo-item">
+                <strong>Bancos Especialistas</strong>
+                ~534 documentos (14 agentes)
+            </div>
+            <div class="resumo-item">
+                <strong>Material Complementar</strong>
+                ~35 documentos (5 categorias)
+            </div>
+            <div class="resumo-item">
+                <strong>Excluir/Triagem</strong>
+                ~110 documentos (4 categorias)
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Relatório gerado para o projeto Algarys - Sistema Jurídico Multi-Agente</p>
+        <p>Data: Janeiro de 2026</p>
+    </footer>
+
+
+</body></html>
