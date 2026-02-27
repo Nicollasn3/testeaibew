@@ -10,6 +10,10 @@ Saída padrão:
     agente_civil/
     agente_penal/
     ...
+
+Multi-GPU:
+  Com mais de 1 GPU disponível, cada coleção roda em paralelo em sua
+  própria GPU (round-robin). Use --max-gpu-workers para limitar.
 """
 from __future__ import annotations
 
@@ -333,6 +337,47 @@ def create_collection(
     print(f"[OK] Colecao persistida em: {collection_dir}")
 
 
+def _collection_worker(
+    gpu_id: int,
+    collection_name: str,
+    folders: List[str],
+    args_dict: dict,
+) -> None:
+    """Worker de processo filho: processa uma coleção em uma GPU específica."""
+    args = argparse.Namespace(**args_dict)
+    device = f"cuda:{gpu_id}" if torch.cuda.is_available() else "cpu"
+    model_name = args.model
+    e5_prefix = "e5" in model_name.lower()
+    config = EmbeddingConfig(
+        model_name=model_name,
+        dimension=args.embedding_dim,
+        normalize=True,
+        e5_prefix=e5_prefix,
+        device=device,
+        batch_size=args.encode_batch_size,
+    )
+    print(f"[GPU {gpu_id}] Iniciando colecao '{collection_name}'")
+    model = SentenceTransformer(model_name, device=device)
+    if device.startswith("cuda"):
+        try:
+            model.half()
+        except RuntimeError as exc:
+            print(
+                f"[AVISO GPU {gpu_id}] fp16 indisponivel, usando fp32. "
+                f"{type(exc).__name__}: {exc}"
+            )
+    create_collection(
+        model=model,
+        base_path=Path(args.base_path),
+        output_dir=Path(args.output_dir),
+        collection_name=collection_name,
+        folders=folders,
+        config=config,
+        args=args,
+    )
+    print(f"[GPU {gpu_id}] Colecao '{collection_name}' concluida.")
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Cria vectorstores de doutrina com embedding acelerado por GPU."
@@ -419,7 +464,48 @@ def parse_args() -> argparse.Namespace:
         default="main",
         help="Revision/branch do dataset no Hub.",
     )
+    parser.add_argument(
+        "--max-gpu-workers",
+        type=int,
+        default=0,
+        help=(
+            "Numero maximo de GPUs a usar em paralelo. "
+            "0 = usa todas as disponiveis (padrao)."
+        ),
+    )
     return parser.parse_args()
+
+
+def _run_collections_parallel(
+    collections: Dict[str, List[str]],
+    args: argparse.Namespace,
+    num_gpus: int,
+) -> None:
+    """Distribui coleções entre GPUs disponíveis usando processos separados."""
+    args_dict = vars(args)
+    ctx = multiprocessing.get_context("spawn")
+    processes: List[multiprocessing.Process] = []
+
+    print(f"Multi-GPU: {num_gpus} GPU(s) para {len(collections)} colecoes.")
+    for idx, (col_name, folders) in enumerate(collections.items()):
+        gpu_id = idx % num_gpus
+        p = ctx.Process(
+            target=_collection_worker,
+            args=(gpu_id, col_name, list(folders), args_dict),
+            name=f"worker-gpu{gpu_id}-{col_name}",
+        )
+        p.start()
+        print(f"[SPAWN] '{col_name}' -> GPU {gpu_id} (pid={p.pid})")
+        processes.append(p)
+
+    failed: List[str] = []
+    for p in processes:
+        p.join()
+        if p.exitcode != 0:
+            failed.append(p.name)
+
+    if failed:
+        raise RuntimeError(f"Colecoes com falha: {', '.join(failed)}")
 
 
 def main() -> None:
@@ -433,22 +519,31 @@ def main() -> None:
     if not base_path.exists():
         raise FileNotFoundError(f"Pasta base nao encontrada: {base_path}")
 
+    num_gpus_available = torch.cuda.device_count() if torch.cuda.is_available() else 0
+    max_workers = args.max_gpu_workers if args.max_gpu_workers > 0 else num_gpus_available
+    num_gpus = max(1, max_workers)
+
     config = build_config(args)
     print("=" * 72)
     print("EMBEDDING PIPELINE GPU")
     print("=" * 72)
     print(f"Modelo: {config.model_name}")
-    print(f"Device: {config.device}")
+    print(f"GPUs disponíveis: {num_gpus_available} | Workers: {num_gpus}")
     print(f"Chunk size/overlap: {args.chunk_size}/{args.chunk_overlap}")
     print(f"Batch encode: {config.batch_size}")
     print(f"Saida: {output_dir.resolve()}")
 
-    model = SentenceTransformer(config.model_name, device=config.device)
-    if config.device == "cuda":
-        # fp16 costuma aumentar throughput sem perda pratica para retrieval.
-        model.half()
-
     if args.mode == "full":
+        # Coleção única — sempre usa uma GPU
+        model = SentenceTransformer(config.model_name, device=config.device)
+        if config.device == "cuda":
+            try:
+                model.half()
+            except RuntimeError as exc:
+                print(
+                    "[AVISO] fp16 indisponivel, usando fp32. "
+                    f"{type(exc).__name__}: {exc}"
+                )
         folders = sorted([p.name for p in base_path.iterdir() if p.is_dir()])
         create_collection(
             model=model,
@@ -474,16 +569,30 @@ def main() -> None:
                 dict.fromkeys(PASTAS_BANCO_GERAL + PASTAS_POR_AGENTE["empresarial"])
             ),
         }
-        for collection_name, folders in collections.items():
-            create_collection(
-                model=model,
-                base_path=base_path,
-                output_dir=output_dir,
-                collection_name=collection_name,
-                folders=folders,
-                config=config,
-                args=args,
-            )
+
+        if num_gpus > 1:
+            _run_collections_parallel(collections, args, num_gpus)
+        else:
+            # Single GPU: carrega modelo uma vez e processa em sequência
+            model = SentenceTransformer(config.model_name, device=config.device)
+            if config.device == "cuda":
+                try:
+                    model.half()
+                except RuntimeError as exc:
+                    print(
+                        "[AVISO] fp16 indisponivel, usando fp32. "
+                        f"{type(exc).__name__}: {exc}"
+                    )
+            for collection_name, folders in collections.items():
+                create_collection(
+                    model=model,
+                    base_path=base_path,
+                    output_dir=output_dir,
+                    collection_name=collection_name,
+                    folders=folders,
+                    config=config,
+                    args=args,
+                )
 
     print("\nConcluido.")
 

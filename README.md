@@ -74,3 +74,39 @@ Este banco contém dados coletados automaticamente. Para dados mais completos, e
 ## 📄 Licença
 
 Dados públicos brasileiros - uso educacional e de pesquisa.
+
+## 🚀 Template RunPod (execução automática)
+
+Este projeto inclui um template pronto para rodar embeddings automaticamente no RunPod:
+
+- Script de entrada: `run_embed.sh`
+- Exemplo de variáveis: `runpod.env.example`
+- Saída padrão persistente: `/runpod-volume/vectorstores`
+
+### Build da imagem
+
+```bash
+docker buildx build --platform linux/amd64 --push -t SEU_USUARIO/testebew-embed:latest .
+```
+
+### Configuração do Pod/Template no RunPod
+
+Use a imagem enviada para o registry e configure:
+
+- **Container Image:** `SEU_USUARIO/testebew-embed:latest`
+- **Container Disk:** pelo menos 20 GB
+- **Volume Mount Path:** `/runpod-volume`
+- **Environment Variables:** copie de `runpod.env.example`
+
+Observação: esta imagem foi preparada para GPUs novas como RTX 5090
+(base `pytorch/pytorch:2.8.0-cuda12.8-cudnn9-runtime`).
+
+Variável obrigatória:
+
+- `HF_TOKEN`
+
+Com isso, ao iniciar o pod, o `CMD` executa automaticamente:
+
+```bash
+/app/run_embed.sh
+```
